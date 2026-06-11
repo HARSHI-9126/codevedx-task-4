@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KeyGuard — Keylogger Detection & System Monitoring</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy:   #05080f;
+  --navy2:  #080d18;
+  --navy3:  #0d1525;
+  --panel:  #0f1a2e;
+  --border: rgba(255,185,0,0.12);
+  --border2: rgba(255,255,255,0.06);
+  --amber:  #ffb900;
+  --amber2: #ffd060;
+  --red:    #ff4757;
+  --green:  #2ed573;
+  --blue:   #54a0ff;
+  --muted:  #5a7090;
+  --text:   #c8d8ea;
+  --white:  #eef4fb;
+  --mono:   'Fira Code', monospace;
+  --sans:   'Space Grotesk', sans-serif;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--navy);
+  color: var(--text);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* grid overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,185,0,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,185,0,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--amber); }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:200;
+  height: 58px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  background: rgba(5,8,15,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-brand {
+  display: flex; align-items: center; gap: 0.75rem;
+  font-family: var(--mono); font-size: 0.95rem; font-weight: 500;
+  color: var(--white);
+}
+.nav-icon {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: var(--amber); display: grid; place-items: center;
+}
+.nav-icon svg { width: 14px; height: 14px; }
+.nav-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--amber);
+  animation: pulse-dot 2s ease-in-out infinite;
+  margin-left: 0.4rem;
+}
+@keyframes pulse-dot {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.4; transform:scale(0.6); }
+}
+.nav-links { display: flex; gap: 0.25rem; list-style: none; }
+.nav-links a {
+  font-size: 0.8rem; font-weight: 500; color: var(--muted);
+  text-decoration: none; padding: 0.35rem 0.85rem; border-radius: 4px;
+  transition: color 0.15s, background 0.15s;
+  font-family: var(--mono);
+}
+.nav-links a:hover { color: var(--amber); background: rgba(255,185,0,0.07); }
+.nav-status {
+  font-family: var(--mono); font-size: 0.72rem;
+  color: var(--green); display: flex; align-items: center; gap: 0.4rem;
+}
+.status-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: grid; grid-template-columns: 1fr 1fr;
+  padding-top: 58px;
+}
+.hero-left {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 5rem 3rem 5rem 2.5rem;
+  border-right: 1px solid var(--border);
+}
+.hero-eyebrow {
+  font-family: var(--mono); font-size: 0.7rem;
+  color: var(--amber); letter-spacing: 0.18em; text-transform: uppercase;
+  margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem;
+}
+.hero-eyebrow::after {
+  content: ''; flex: 1; max-width: 40px;
+  height: 1px; background: var(--amber); opacity: 0.5;
+}
+.hero h1 {
+  font-family: var(--sans);
+  font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+  font-weight: 700; line-height: 1.1;
+  letter-spacing: -0.02em; margin-bottom: 1.5rem;
+  color: var(--white);
+}
+.hero h1 .hl { color: var(--amber); }
+.hero-desc {
+  font-size: 1rem; color: var(--muted); max-width: 460px;
+  line-height: 1.8; margin-bottom: 2.5rem; font-weight: 300;
+}
+.hero-btns { display: flex; gap: 1rem; margin-bottom: 3.5rem; }
+.btn-primary {
+  background: var(--amber); color: #000;
+  font-family: var(--sans); font-size: 0.875rem; font-weight: 600;
+  padding: 0.7rem 1.6rem; border: none; border-radius: 6px;
+  cursor: pointer; text-decoration: none; display: inline-block;
+  transition: background 0.15s, transform 0.15s;
+}
+.btn-primary:hover { background: var(--amber2); transform: translateY(-1px); }
+.btn-outline {
+  background: transparent; color: var(--text);
+  font-family: var(--sans); font-size: 0.875rem; font-weight: 500;
+  padding: 0.7rem 1.6rem; border: 1px solid var(--border);
+  border-radius: 6px; cursor: pointer; text-decoration: none;
+  display: inline-block; transition: border-color 0.15s, color 0.15s;
+}
+.btn-outline:hover { border-color: var(--amber); color: var(--amber); }
+
+/* hero threat bar */
+.threat-bar {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  border: 1px solid var(--border); border-radius: 8px;
+  overflow: hidden;
+}
+.threat-cell {
+  padding: 1rem 1.2rem;
+  border-right: 1px solid var(--border);
+}
+.threat-cell:last-child { border-right: none; }
+.threat-val {
+  font-family: var(--mono); font-size: 1.6rem; font-weight: 500;
+  line-height: 1;
+}
+.threat-val.red { color: var(--red); }
+.threat-val.amber { color: var(--amber); }
+.threat-val.green { color: var(--green); }
+.threat-lbl {
+  font-family: var(--mono); font-size: 0.65rem;
+  color: var(--muted); margin-top: 0.3rem; letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── HERO RIGHT — KEYSTROKE VISUALIZER ── */
+.hero-right {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 4rem 2.5rem; background: var(--navy2);
+  position: relative; overflow: hidden;
+}
+.monitor-frame {
+  border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+  background: var(--navy3);
+}
+.monitor-bar {
+  background: var(--panel); padding: 0.6rem 1rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.monitor-title {
+  font-family: var(--mono); font-size: 0.68rem;
+  color: var(--muted); letter-spacing: 0.1em;
+}
+.monitor-controls { display: flex; gap: 0.4rem; }
+.mc { width: 8px; height: 8px; border-radius: 50%; }
+.mc1 { background: #ff5f56; } .mc2 { background: #ffbd2e; } .mc3 { background: #27c93f; }
+
+.monitor-body { padding: 1.2rem; }
+.kb-stream {
+  font-family: var(--mono); font-size: 0.78rem;
+  line-height: 2.2; min-height: 100px;
+}
+.k-normal { color: var(--muted); }
+.k-special {
+  display: inline-block;
+  background: rgba(255,185,0,0.12); color: var(--amber);
+  border: 1px solid rgba(255,185,0,0.25);
+  padding: 0.05rem 0.4rem; border-radius: 3px;
+  font-size: 0.7rem; margin: 0 0.15rem;
+}
+.k-alert {
+  display: inline-block;
+  background: rgba(255,71,87,0.15); color: var(--red);
+  border: 1px solid rgba(255,71,87,0.3);
+  padding: 0.05rem 0.4rem; border-radius: 3px;
+  font-size: 0.7rem; margin: 0 0.15rem;
+  animation: flash 0.8s ease-in-out infinite;
+}
+@keyframes flash { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+.divider-line {
+  border: none; border-top: 1px solid var(--border);
+  margin: 0.75rem 0;
+}
+.alert-row {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-family: var(--mono); font-size: 0.72rem;
+  padding: 0.5rem 0.75rem; margin-bottom: 0.4rem;
+  border-radius: 4px;
+}
+.alert-crit { background: rgba(255,71,87,0.1); color: var(--red); border-left: 3px solid var(--red); }
+.alert-warn { background: rgba(255,185,0,0.08); color: var(--amber); border-left: 3px solid var(--amber); }
+.alert-ok { background: rgba(46,213,115,0.08); color: var(--green); border-left: 3px solid var(--green); }
+.alert-time { color: var(--muted); font-size: 0.65rem; margin-left: auto; }
+
+/* waveform */
+.waveform {
+  margin-top: 1rem; padding: 0.75rem;
+  background: var(--panel); border-radius: 6px;
+  border: 1px solid var(--border2);
+}
+.wave-label {
+  font-family: var(--mono); font-size: 0.62rem;
+  color: var(--muted); margin-bottom: 0.5rem; letter-spacing: 0.08em;
+}
+.wave-svg { width: 100%; height: 40px; }
+
+/* ── SECTIONS ── */
+section { position: relative; z-index: 1; }
+.sec-inner { padding: 4.5rem 2.5rem; }
+.sec-head { margin-bottom: 3rem; }
+.sec-tag {
+  font-family: var(--mono); font-size: 0.68rem;
+  color: var(--amber); letter-spacing: 0.18em; text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+h2 {
+  font-size: 1.9rem; font-weight: 700;
+  letter-spacing: -0.02em; color: var(--white); line-height: 1.2;
+}
+h2 em { font-style: normal; color: var(--amber); }
+.sec-desc { color: var(--muted); font-size: 0.95rem; margin-top: 0.5rem; max-width: 560px; }
+
+/* ── HOW KEYLOGGERS WORK ── */
+#how { background: var(--navy2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.how-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+.how-card {
+  background: var(--navy3); padding: 2rem 1.5rem;
+  transition: background 0.2s;
+}
+.how-card:hover { background: var(--panel); }
+.how-icon {
+  width: 40px; height: 40px; border-radius: 8px;
+  border: 1px solid var(--border); display: grid; place-items: center;
+  font-size: 1.2rem; margin-bottom: 1.2rem;
+  background: rgba(255,185,0,0.06);
+}
+.how-card h3 { font-size: 0.95rem; font-weight: 600; color: var(--white); margin-bottom: 0.5rem; }
+.how-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
+.how-badge {
+  display: inline-block; margin-top: 0.9rem;
+  font-family: var(--mono); font-size: 0.62rem; padding: 0.2rem 0.6rem;
+  border-radius: 3px; letter-spacing: 0.05em;
+}
+.badge-danger { background: rgba(255,71,87,0.15); color: var(--red); }
+.badge-warn { background: rgba(255,185,0,0.12); color: var(--amber); }
+.badge-info { background: rgba(84,160,255,0.12); color: var(--blue); }
+
+/* ── DETECTION METHODS ── */
+#detect { background: var(--navy); }
+.detect-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.detect-col h3 {
+  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--amber);
+  margin-bottom: 1.5rem; padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.detect-item {
+  display: flex; gap: 1rem; padding: 1rem;
+  border: 1px solid var(--border2); border-radius: 6px;
+  margin-bottom: 0.75rem; transition: border-color 0.2s;
+}
+.detect-item:hover { border-color: var(--border); }
+.detect-num {
+  font-family: var(--mono); font-size: 0.7rem; color: var(--amber);
+  min-width: 24px; margin-top: 0.1rem;
+}
+.detect-item h4 { font-size: 0.875rem; font-weight: 600; color: var(--white); margin-bottom: 0.3rem; }
+.detect-item p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+.code-snip {
+  font-family: var(--mono); font-size: 0.72rem;
+  background: var(--panel); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 0.75rem 1rem; margin-top: 0.6rem;
+  color: #7ec8a0; line-height: 1.8; overflow-x: auto; white-space: pre;
+}
+.c-kw { color: var(--blue); }
+.c-fn { color: var(--amber); }
+.c-str { color: #98d9a8; }
+.c-cm { color: var(--muted); font-style: italic; }
+
+/* ── TOOLS ── */
+#tools { background: var(--navy2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 1rem; }
+.tool-card {
+  background: var(--navy3); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 1.5rem;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.tool-card:hover { border-color: var(--border); transform: translateY(-2px); }
+.tool-top {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; margin-bottom: 0.75rem;
+}
+.tool-name { font-size: 1rem; font-weight: 600; color: var(--white); }
+.tool-type {
+  font-family: var(--mono); font-size: 0.62rem; padding: 0.2rem 0.55rem;
+  border-radius: 3px; flex-shrink: 0;
+}
+.type-free { background: rgba(46,213,115,0.12); color: var(--green); }
+.type-cmd  { background: rgba(84,160,255,0.12); color: var(--blue); }
+.type-win  { background: rgba(255,185,0,0.12);  color: var(--amber); }
+.type-nix  { background: rgba(255,71,87,0.1);   color: var(--red); }
+.tool-card p { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.9rem; line-height: 1.6; }
+.tool-cmd {
+  font-family: var(--mono); font-size: 0.73rem;
+  background: var(--navy); border: 1px solid var(--border);
+  padding: 0.6rem 0.9rem; border-radius: 5px;
+  color: var(--green); overflow-x: auto; white-space: nowrap;
+}
+
+/* ── INDICATORS OF COMPROMISE ── */
+#ioc { background: var(--navy); }
+.ioc-table-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.ioc-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.ioc-table th {
+  background: var(--panel); padding: 0.85rem 1.25rem;
+  text-align: left; font-family: var(--mono); font-size: 0.68rem;
+  color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.ioc-table td { padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border2); vertical-align: top; }
+.ioc-table tr:last-child td { border-bottom: none; }
+.ioc-table tr:hover td { background: rgba(255,185,0,0.03); }
+.ioc-type { font-family: var(--mono); font-size: 0.72rem; color: var(--blue); }
+.ioc-indicator { font-family: var(--mono); font-size: 0.78rem; color: var(--white); }
+.ioc-desc { font-size: 0.82rem; color: var(--muted); }
+.risk-pill {
+  font-family: var(--mono); font-size: 0.62rem; padding: 0.2rem 0.55rem;
+  border-radius: 3px; white-space: nowrap;
+}
+.risk-crit { background: rgba(255,71,87,0.15); color: var(--red); }
+.risk-high { background: rgba(255,185,0,0.12); color: var(--amber); }
+.risk-med  { background: rgba(84,160,255,0.12); color: var(--blue); }
+
+/* ── MONITORING CHECKLIST ── */
+#monitor { background: var(--navy2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 1.5rem; }
+.check-group {
+  background: var(--navy3); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 1.5rem;
+}
+.check-group-title {
+  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--amber);
+  margin-bottom: 1.2rem; padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.check-item {
+  display: flex; gap: 0.6rem; align-items: flex-start;
+  padding: 0.45rem 0; font-size: 0.83rem; color: var(--muted);
+  border-bottom: 1px solid var(--border2);
+}
+.check-item:last-child { border-bottom: none; }
+.check-item::before { content: '○'; color: var(--border); flex-shrink:0; margin-top:0.05rem; }
+.check-item.done { color: var(--text); }
+.check-item.done::before { content: '◉'; color: var(--amber); }
+
+/* ── RESPONSE PLAYBOOK ── */
+#response { background: var(--navy); }
+.playbook {
+  display: grid; grid-template-columns: 60px 1fr;
+  gap: 0; max-width: 820px;
+}
+.pb-step { display: contents; }
+.pb-num-col {
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: 0.4rem;
+}
+.pb-circle {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--amber); color: #000;
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 500;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.pb-line { flex: 1; width: 2px; background: var(--border); margin: 4px 0; min-height: 40px; }
+.pb-step:last-child .pb-line { display: none; }
+.pb-content { padding: 0.2rem 0 2rem 1.5rem; }
+.pb-content h4 { font-size: 0.95rem; font-weight: 600; color: var(--white); margin-bottom: 0.35rem; }
+.pb-content p { font-size: 0.83rem; color: var(--muted); line-height: 1.7; }
+.pb-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.6rem; }
+.pb-tag {
+  font-family: var(--mono); font-size: 0.65rem;
+  background: var(--navy2); border: 1px solid var(--border);
+  padding: 0.15rem 0.5rem; border-radius: 3px; color: var(--muted);
+}
+
+/* ── LEGAL & ETHICS ── */
+#ethics {
+  background: var(--navy2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.ethics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.ethics-card {
+  border-radius: 8px; padding: 1.75rem;
+  border: 1px solid;
+}
+.ethics-card.allowed {
+  background: rgba(46,213,115,0.04);
+  border-color: rgba(46,213,115,0.2);
+}
+.ethics-card.forbidden {
+  background: rgba(255,71,87,0.04);
+  border-color: rgba(255,71,87,0.2);
+}
+.ethics-header {
+  display: flex; align-items: center; gap: 0.75rem;
+  margin-bottom: 1.2rem;
+  font-size: 0.95rem; font-weight: 600;
+}
+.ethics-card.allowed .ethics-header { color: var(--green); }
+.ethics-card.forbidden .ethics-header { color: var(--red); }
+.ethics-item {
+  display: flex; gap: 0.75rem; font-size: 0.83rem;
+  color: var(--muted); padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border2);
+  line-height: 1.5;
+}
+.ethics-item:last-child { border-bottom: none; }
+.e-icon { flex-shrink: 0; margin-top: 0.05rem; font-size: 0.9rem; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--navy);
+  border-top: 1px solid var(--border);
+  padding: 2.5rem 2.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative; z-index: 1;
+}
+.footer-brand {
+  font-family: var(--mono); font-size: 1rem;
+  color: var(--amber); font-weight: 500;
+}
+.footer-sub { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); margin-top: 0.25rem; }
+.footer-right { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); text-align: right; line-height: 1.9; }
+.footer-right strong { color: var(--amber); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.hero-left > * { animation: fadeUp 0.5s ease both; }
+.hero-left > *:nth-child(1) { animation-delay: 0.05s; }
+.hero-left > *:nth-child(2) { animation-delay: 0.12s; }
+.hero-left > *:nth-child(3) { animation-delay: 0.18s; }
+.hero-left > *:nth-child(4) { animation-delay: 0.24s; }
+.hero-left > *:nth-child(5) { animation-delay: 0.3s; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-left { padding: 4rem 1.5rem; border-right: none; border-bottom: 1px solid var(--border); }
+  .hero-right { padding: 2.5rem 1.5rem; }
+  .detect-layout { grid-template-columns: 1fr; }
+  .ethics-grid { grid-template-columns: 1fr; }
+  .sec-inner { padding: 3rem 1.5rem; }
+  footer { flex-direction: column; gap: 1rem; text-align: center; }
+  .footer-right { text-align: center; }
+}
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  nav { padding: 0 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-icon">
+      <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="3" width="12" height="8" rx="1.5" stroke="#000" stroke-width="1.4"/>
+        <rect x="3" y="5.5" width="1.5" height="1.5" rx="0.3" fill="#000"/>
+        <rect x="6.25" y="5.5" width="1.5" height="1.5" rx="0.3" fill="#000"/>
+        <rect x="9.5" y="5.5" width="1.5" height="1.5" rx="0.3" fill="#000"/>
+        <rect x="3" y="8" width="8" height="1.5" rx="0.3" fill="#000"/>
+      </svg>
+    </div>
+    KEYGUARD
+    <div class="nav-dot"></div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#detect">Detection</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#ioc">IoC</a></li>
+    <li><a href="#monitor">Checklist</a></li>
+    <li><a href="#response">Response</a></li>
+    <li><a href="#ethics">Ethics</a></li>
+  </ul>
+  <div class="nav-status"><div class="status-dot"></div> MONITORING ACTIVE</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Cybersecurity Internship — Project 03</div>
+    <h1>Keylogger <span class="hl">Detection</span> &amp; System Monitoring</h1>
+    <p class="hero-desc">Keyloggers silently capture every keystroke — passwords, messages, financial data. Learn to detect them, monitor system behavior, and protect endpoints from covert surveillance threats.</p>
+    <div class="hero-btns">
+      <a href="#detect" class="btn-primary">Detection Methods →</a>
+      <a href="#tools" class="btn-outline">Tool Reference</a>
+    </div>
+    <div class="threat-bar">
+      <div class="threat-cell">
+        <div class="threat-val red">6,800+</div>
+        <div class="threat-lbl">Keylogger variants</div>
+      </div>
+      <div class="threat-cell">
+        <div class="threat-val amber">~3%</div>
+        <div class="threat-lbl">AV detection rate</div>
+      </div>
+      <div class="threat-cell">
+        <div class="threat-val green">92%</div>
+        <div class="threat-lbl">Detectable via behavior</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="monitor-frame">
+      <div class="monitor-bar">
+        <div class="monitor-title">// KEYSTREAM ANALYZER — PID 3847</div>
+        <div class="monitor-controls">
+          <div class="mc mc1"></div><div class="mc mc2"></div><div class="mc mc3"></div>
+        </div>
+      </div>
+      <div class="monitor-body">
+        <div class="kb-stream">
+          <span class="k-normal">user@corp:~$ </span>
+          <span class="k-normal">ssh admin@192.168.1.10</span><br/>
+          <span class="k-normal">Password: </span>
+          <span class="k-alert">CAPTURED</span>
+          <span class="k-normal"> ••••••••••••</span><br/>
+          <span class="k-special">ENTER</span>
+          <span class="k-normal"> sudo su -</span><br/>
+          <span class="k-special">CTRL</span>+<span class="k-special">C</span>
+          <span class="k-normal"> → interrupt signal</span><br/>
+          <span class="k-alert">HOOK DETECTED</span>
+          <span class="k-normal"> SetWindowsHookEx(WH_KEYBOARD_LL)</span>
+        </div>
+        <hr class="divider-line"/>
+        <div class="alert-row alert-crit">
+          <span>⚠</span>
+          <span>Suspicious keyboard hook — svchost.exe (PID 4921)</span>
+          <span class="alert-time">00:04:17</span>
+        </div>
+        <div class="alert-row alert-warn">
+          <span>⚡</span>
+          <span>Anomalous process writing to %APPDATA%\logs.dat</span>
+          <span class="alert-time">00:04:19</span>
+        </div>
+        <div class="alert-row alert-ok">
+          <span>✓</span>
+          <span>Hook blocked — process quarantined successfully</span>
+          <span class="alert-time">00:04:21</span>
+        </div>
+        <div class="waveform">
+          <div class="wave-label">// KEYSTROKE FREQUENCY — LAST 30s</div>
+          <svg class="wave-svg" viewBox="0 0 400 40" preserveAspectRatio="none">
+            <polyline
+              points="0,35 20,32 40,28 60,20 80,15 90,5 92,2 94,5 96,15 100,28 120,30 140,26 160,22 170,10 172,3 174,10 176,22 200,28 220,24 240,20 260,18 280,12 282,4 284,12 286,20 300,26 320,28 340,24 360,22 370,8 372,2 374,8 376,22 400,30"
+              fill="none" stroke="#ffb900" stroke-width="1.5" opacity="0.8"/>
+            <polyline
+              points="0,35 20,32 40,28 60,20 80,15 90,5 92,2 94,5 96,15 100,28 120,30 140,26 160,22 170,10 172,3 174,10 176,22 200,28 220,24 240,20 260,18 280,12 282,4 284,12 286,20 300,26 320,28 340,24 360,22 370,8 372,2 374,8 376,22 400,30"
+              fill="none" stroke="rgba(255,185,0,0.15)" stroke-width="8"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW KEYLOGGERS WORK -->
+<section id="how">
+  <div class="sec-inner">
+    <div class="sec-head">
+      <div class="sec-tag">// Types &amp; Mechanisms</div>
+      <h2>How <em>Keyloggers</em> Work</h2>
+      <p class="sec-desc">Keyloggers operate at different system layers — from hardware implants to kernel-level hooks — each requiring a different detection approach.</p>
+    </div>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-icon">⌨️</div>
+        <h3>Hardware Keyloggers</h3>
+        <p>Physical devices placed between keyboard and USB port. Completely invisible to OS-level scans. Stores keystrokes in onboard memory, retrieved physically later.</p>
+        <div class="how-badge badge-danger">Physical Threat</div>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">🪝</div>
+        <h3>API / Hook-Based</h3>
+        <p>Uses Windows <code>SetWindowsHookEx(WH_KEYBOARD_LL)</code> to intercept keystrokes at the OS API level. Most common software keylogger type. Runs in user space.</p>
+        <div class="how-badge badge-warn">User Space</div>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">⚙️</div>
+        <h3>Kernel / Driver-Based</h3>
+        <p>Installs malicious kernel driver or rootkit to intercept keystrokes before the OS processes them. Extremely stealthy — bypasses most AV tools. Requires ring-0 access.</p>
+        <div class="how-badge badge-danger">Ring-0 Threat</div>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">📋</div>
+        <h3>Form Grabbing</h3>
+        <p>Intercepts web form submissions before encryption by hooking browser functions. Captures passwords even on HTTPS sites. Popular in banking trojans like Zeus.</p>
+        <div class="how-badge badge-danger">Browser Threat</div>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">📸</div>
+        <h3>Screen / Clipboard Logger</h3>
+        <p>Takes periodic screenshots and monitors clipboard content alongside keystrokes. Captures passwords entered via password managers or copy-paste operations.</p>
+        <div class="how-badge badge-warn">Extended Scope</div>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">🌐</div>
+        <h3>JavaScript / Web-Based</h3>
+        <p>Injects malicious JavaScript into web pages via XSS or MITM. Captures keystrokes in real-time from form inputs. Often used in phishing campaigns.</p>
+        <div class="how-badge badge-info">Web Layer</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DETECTION METHODS -->
+<section id="detect">
+  <div class="sec-inner">
+    <div class="sec-head">
+      <div class="sec-tag">// Detection Techniques</div>
+      <h2>Detection <em>Methods</em></h2>
+      <p class="sec-desc">Effective keylogger detection combines signature-based scanning, behavioral analysis, and system integrity checks.</p>
+    </div>
+    <div class="detect-layout">
+      <div class="detect-col">
+        <h3>// Static / Signature Detection</h3>
+        <div class="detect-item">
+          <div class="detect-num">01</div>
+          <div>
+            <h4>Antivirus Signature Scan</h4>
+            <p>Compare binary signatures against known keylogger databases. Effective for known variants but fails against polymorphic or custom malware.</p>
+            <div class="code-snip"><span class="c-cm"># Update and run ClamAV scan</span>
+<span class="c-fn">freshclam</span>
+<span class="c-fn">clamscan</span> -r /home --infected</div>
+          </div>
+        </div>
+        <div class="detect-item">
+          <div class="detect-num">02</div>
+          <div>
+            <h4>Startup Entry Analysis</h4>
+            <p>Keyloggers persist via registry run keys, startup folders, or scheduled tasks. Enumerate all auto-start locations and verify each binary.</p>
+            <div class="code-snip"><span class="c-cm"># Windows — check startup registry</span>
+<span class="c-kw">reg</span> query HKLM\SOFTWARE\Microsoft\Windows\
+CurrentVersion\Run
+<span class="c-fn">autoruns.exe</span> -accepteula -a *</div>
+          </div>
+        </div>
+        <div class="detect-item">
+          <div class="detect-num">03</div>
+          <div>
+            <h4>File Hash Verification</h4>
+            <p>Compare running process hashes against known-good baselines. A modified system binary is a strong indicator of compromise.</p>
+            <div class="code-snip"><span class="c-cm"># Linux — verify system binary hashes</span>
+<span class="c-fn">sha256sum</span> /usr/bin/* > baseline.txt
+<span class="c-fn">debsums</span> -c  <span class="c-cm"># verify Debian packages</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="detect-col">
+        <h3>// Behavioral / Dynamic Detection</h3>
+        <div class="detect-item">
+          <div class="detect-num">04</div>
+          <div>
+            <h4>Keyboard Hook Enumeration</h4>
+            <p>Scan for active system-wide keyboard hooks using the Windows API. Any hook installed by an unsigned or unexpected process is suspicious.</p>
+            <div class="code-snip"><span class="c-cm"># PowerShell — enumerate keyboard hooks</span>
+<span class="c-kw">Get-Process</span> | <span class="c-fn">Where-Object</span> {
+  $_.Modules.ModuleName -like <span class="c-str">"*hook*"</span>
+}</div>
+          </div>
+        </div>
+        <div class="detect-item">
+          <div class="detect-num">05</div>
+          <div>
+            <h4>Network Traffic Analysis</h4>
+            <p>Keyloggers exfiltrate data via HTTP, email, or FTP. Monitor for unexpected outbound connections, especially to new or rare external IPs.</p>
+            <div class="code-snip"><span class="c-cm"># Linux — capture suspicious outbound</span>
+<span class="c-fn">tcpdump</span> -i eth0 -w capture.pcap
+<span class="c-fn">netstat</span> -tnp | grep ESTABLISHED</div>
+          </div>
+        </div>
+        <div class="detect-item">
+          <div class="detect-num">06</div>
+          <div>
+            <h4>Process &amp; DLL Injection Detection</h4>
+            <p>Keyloggers often inject into legitimate processes (explorer.exe, browsers). Scan for unsigned DLLs loaded in trusted processes.</p>
+            <div class="code-snip"><span class="c-cm"># Check for injected DLLs</span>
+<span class="c-fn">listdlls.exe</span> -u  <span class="c-cm"># unsigned DLLs</span>
+<span class="c-fn">sigcheck.exe</span> -e C:\Windows\System32\</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+  <div class="sec-inner">
+    <div class="sec-head">
+      <div class="sec-tag">// Tool Reference</div>
+      <h2>Detection &amp; Monitoring <em>Tools</em></h2>
+      <p class="sec-desc">Professional tools used by analysts to detect keyloggers and monitor system activity.</p>
+    </div>
+    <div class="tools-grid">
+      <div class="tool-card">
+        <div class="tool-top">
+          <div class="tool-name">Process Monitor (ProcMon)</div>
+          <div class="tool-type type-win">Windows</div>
+        </div>
+        <p>Sysinternals tool showing real-time file system, registry, and process/thread activity. Essential for catching keylogger persistence and file writes.</p>
+        <div class="tool-cmd">procmon /Minimized /BackingFile log.pml</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-top">
+          <div class="tool-name">Autoruns</div>
+          <div class="tool-type type-win">Windows</div>
+        </div>
+        <p>Shows all auto-starting programs across all startup locations. Highlights unsigned or suspicious entries in red/yellow. Best tool for persistence hunting.</p>
+        <div class="tool-cmd">autoruns64.exe -accepteula -a *</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-top">
+          <div class="tool-name">Wireshark / tshark</div>
+          <div class="tool-type type-free">Free / OSS</div>
+        </div>
+        <p>Network packet analyzer. Capture and decode all network traffic. Identify data exfiltration channels used by keyloggers over HTTP, FTP, or DNS.</p>
+        <div class="tool-cmd">tshark -i eth0 -Y "http.request" -w out.pcap</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-top">
+          <div class="tool-name">Sysmon</div>
+          <div class="tool-type type-win">Windows</div>
+        </div>
+        <p>Sysinternals service that logs detailed process creation, network connections, and driver loads to Windows Event Log. Core EDR-level telemetry source.</p>
+        <div class="tool-cmd">sysmon -accepteula -i sysmonconfig.xml</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-top">
+          <div class="tool-name">ClamAV</div>
+          <div class="tool-type type-free">Free / OSS</div>
+        </div>
+        <p>Open-source antivirus engine. Cross-platform scanning for known malware signatures. Integrates with mail servers, web proxies, and file systems.</p>
+        <div class="tool-cmd">clamscan -r --bell -i /home/user/</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-top">
+          <div class="tool-name">Volatility</div>
+          <div class="tool-type type-free">Free / OSS</div>
+        </div>
+        <p>Memory forensics framework. Analyze RAM dumps to find injected code, hidden processes, and keyboard hooks that disk-based scanners miss entirely.</p>
+        <div class="tool-cmd">vol.py -f mem.dmp windows.cmdline</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-top">
+          <div class="tool-name">auditd (Linux)</div>
+          <div class="tool-type type-nix">Linux</div>
+        </div>
+        <p>Linux kernel audit framework. Log all system calls, file accesses, and process executions. Monitor for suspicious reads of /dev/input/ (keyboard device).</p>
+        <div class="tool-cmd">auditctl -w /dev/input/ -p rwxa -k keylog</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-top">
+          <div class="tool-name">OSQuery</div>
+          <div class="tool-type type-free">Free / OSS</div>
+        </div>
+        <p>SQL-powered OS instrumentation. Query running processes, loaded kernel modules, startup items, and listening ports using familiar SQL syntax.</p>
+        <div class="tool-cmd">SELECT * FROM processes WHERE on_disk = 0;</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-top">
+          <div class="tool-name">Sigcheck</div>
+          <div class="tool-type type-win">Windows</div>
+        </div>
+        <p>Verify digital signatures of executables. Unsigned binaries in system directories are a major red flag. Also checks VirusTotal hash lookups.</p>
+        <div class="tool-cmd">sigcheck -e -u -vt C:\Windows\System32\</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INDICATORS OF COMPROMISE -->
+<section id="ioc">
+  <div class="sec-inner">
+    <div class="sec-head">
+      <div class="sec-tag">// IoC Reference</div>
+      <h2>Indicators of <em>Compromise</em></h2>
+      <p class="sec-desc">Behavioral and technical signals that indicate a keylogger may be present on a system.</p>
+    </div>
+    <div class="ioc-table-wrap">
+      <table class="ioc-table">
+        <thead>
+          <tr>
+            <th>IoC Type</th>
+            <th>Indicator</th>
+            <th>Description</th>
+            <th>Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="ioc-type">REGISTRY</span></td>
+            <td><span class="ioc-indicator">HKCU\Software\Microsoft\Windows NT\CurrentVersion\Windows\Load</span></td>
+            <td><span class="ioc-desc">Unexpected executable in Load value — keylogger startup persistence</span></td>
+            <td><span class="risk-pill risk-crit">CRITICAL</span></td>
+          </tr>
+          <tr>
+            <td><span class="ioc-type">PROCESS</span></td>
+            <td><span class="ioc-indicator">SetWindowsHookEx(WH_KEYBOARD_LL) call from unsigned binary</span></td>
+            <td><span class="ioc-desc">Low-level keyboard hook installed by untrusted process — primary keylogger API</span></td>
+            <td><span class="risk-pill risk-crit">CRITICAL</span></td>
+          </tr>
+          <tr>
+            <td><span class="ioc-type">FILE</span></td>
+            <td><span class="ioc-indicator">%APPDATA%\*.dat / *.log with frequent writes</span></td>
+            <td><span class="ioc-desc">Hidden log file in AppData being written to continuously — keystroke dump</span></td>
+            <td><span class="risk-pill risk-crit">CRITICAL</span></td>
+          </tr>
+          <tr>
+            <td><span class="ioc-type">NETWORK</span></td>
+            <td><span class="ioc-indicator">Periodic POST requests to unknown external IP (port 80/443)</span></td>
+            <td><span class="ioc-desc">Keystrokes being exfiltrated via HTTP/S to attacker C2 server</span></td>
+            <td><span class="risk-pill risk-crit">CRITICAL</span></td>
+          </tr>
+          <tr>
+            <td><span class="ioc-type">DLL</span></td>
+            <td><span class="ioc-indicator">Unsigned DLL loaded into explorer.exe or browser process</span></td>
+            <td><span class="ioc-desc">DLL injection technique — keylogger hiding inside trusted process memory</span></td>
+            <td><span class="risk-pill risk-high">HIGH</span></td>
+          </tr>
+          <tr>
+            <td><span class="ioc-type">SCHEDULED TASK</span></td>
+            <td><span class="ioc-indicator">Task running from %TEMP% or %APPDATA% directory</span></td>
+            <td><span class="ioc-desc">Persistence mechanism — keylogger relaunches itself after reboot via Task Scheduler</span></td>
+            <td><span class="risk-pill risk-high">HIGH</span></td>
+          </tr>
+          <tr>
+            <td><span class="ioc-type">KERNEL</span></td>
+            <td><span class="ioc-indicator">Unknown unsigned driver in C:\Windows\System32\drivers\</span></td>
+            <td><span class="ioc-desc">Kernel-mode keylogger — intercepts keystrokes before OS via malicious driver</span></td>
+            <td><span class="risk-pill risk-crit">CRITICAL</span></td>
+          </tr>
+          <tr>
+            <td><span class="ioc-type">LINUX</span></td>
+            <td><span class="ioc-indicator">Process reading /dev/input/event* without user context</span></td>
+            <td><span class="ioc-desc">Direct keyboard device read — Linux keylogger accessing input events as root</span></td>
+            <td><span class="risk-pill risk-high">HIGH</span></td>
+          </tr>
+          <tr>
+            <td><span class="ioc-type">CLIPBOARD</span></td>
+            <td><span class="ioc-indicator">Background process calling GetClipboardData() repeatedly</span></td>
+            <td><span class="ioc-desc">Clipboard monitoring — capturing passwords copied from password managers</span></td>
+            <td><span class="risk-pill risk-med">MEDIUM</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- MONITORING CHECKLIST -->
+<section id="monitor">
+  <div class="sec-inner">
+    <div class="sec-head">
+      <div class="sec-tag">// Analyst Checklist</div>
+      <h2>System Monitoring <em>Checklist</em></h2>
+      <p class="sec-desc">A practical checklist for ongoing endpoint monitoring and keylogger detection during an incident investigation.</p>
+    </div>
+    <div class="check-grid">
+      <div class="check-group">
+        <div class="check-group-title">// Process Analysis</div>
+        <div class="check-item done">List all running processes with parent PIDs</div>
+        <div class="check-item done">Check for processes with no on-disk binary</div>
+        <div class="check-item done">Enumerate all loaded DLLs per process</div>
+        <div class="check-item">Verify digital signatures of all modules</div>
+        <div class="check-item">Detect hollow/injected processes (Hollows Hunter)</div>
+        <div class="check-item">Compare process list vs hardware baseline</div>
+      </div>
+      <div class="check-group">
+        <div class="check-group-title">// Persistence Locations</div>
+        <div class="check-item done">HKLM/HKCU Run &amp; RunOnce registry keys</div>
+        <div class="check-item done">Startup folder (all users + current user)</div>
+        <div class="check-item done">Scheduled Tasks — check all triggers</div>
+        <div class="check-item">Services — check unsigned service binaries</div>
+        <div class="check-item">WMI subscriptions (common APT persistence)</div>
+        <div class="check-item">Browser extensions — verify each one</div>
+      </div>
+      <div class="check-group">
+        <div class="check-group-title">// Network Monitoring</div>
+        <div class="check-item done">Baseline all outbound connections</div>
+        <div class="check-item done">Alert on new external IPs not in allowlist</div>
+        <div class="check-item">Inspect DNS requests for DGA domains</div>
+        <div class="check-item">Check for data exfil via DNS tunneling</div>
+        <div class="check-item">Monitor for SMTP connections from endpoints</div>
+        <div class="check-item">Inspect HTTPS traffic with TLS inspection</div>
+      </div>
+      <div class="check-group">
+        <div class="check-group-title">// File System Monitoring</div>
+        <div class="check-item done">Monitor writes to %APPDATA%, %TEMP%</div>
+        <div class="check-item done">Alert on new .exe/.dll in system dirs</div>
+        <div class="check-item">Check hidden files (attrib +H) in user dirs</div>
+        <div class="check-item">Monitor /dev/input/* on Linux endpoints</div>
+        <div class="check-item">Audit file access on sensitive files (SAM, /etc/passwd)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESPONSE PLAYBOOK -->
+<section id="response">
+  <div class="sec-inner">
+    <div class="sec-head">
+      <div class="sec-tag">// Incident Response</div>
+      <h2>Response <em>Playbook</em></h2>
+      <p class="sec-desc">Step-by-step response procedure when a keylogger is detected or suspected on an endpoint.</p>
+    </div>
+    <div class="playbook">
+
+      <div class="pb-step">
+        <div class="pb-num-col">
+          <div class="pb-circle">01</div>
+          <div class="pb-line"></div>
+        </div>
+        <div class="pb-content">
+          <h4>Isolate the Endpoint</h4>
+          <p>Immediately disconnect the suspected system from the network to prevent further data exfiltration. Do NOT power it off — preserve volatile memory (RAM) for forensic analysis first.</p>
+          <div class="pb-tags">
+            <span class="pb-tag">Network isolation</span>
+            <span class="pb-tag">Preserve RAM</span>
+            <span class="pb-tag">Priority: Immediate</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pb-step">
+        <div class="pb-num-col">
+          <div class="pb-circle">02</div>
+          <div class="pb-line"></div>
+        </div>
+        <div class="pb-content">
+          <h4>Capture Memory Dump</h4>
+          <p>Use WinPmem, DumpIt, or LiME (Linux) to create a full RAM image before shutdown. Memory contains running keylogger code, hooks, injected DLLs, and decrypted credentials that disk won't have.</p>
+          <div class="pb-tags">
+            <span class="pb-tag">WinPmem / DumpIt</span>
+            <span class="pb-tag">LiME (Linux)</span>
+            <span class="pb-tag">Chain of custody</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pb-step">
+        <div class="pb-num-col">
+          <div class="pb-circle">03</div>
+          <div class="pb-line"></div>
+        </div>
+        <div class="pb-content">
+          <h4>Identify the Keylogger</h4>
+          <p>Analyze the memory dump with Volatility. Run Autoruns and Process Monitor on the live system. Check registry, startup locations, and scheduled tasks. Document every artifact found with timestamps.</p>
+          <div class="pb-tags">
+            <span class="pb-tag">Volatility</span>
+            <span class="pb-tag">Autoruns</span>
+            <span class="pb-tag">Registry analysis</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pb-step">
+        <div class="pb-num-col">
+          <div class="pb-circle">04</div>
+          <div class="pb-line"></div>
+        </div>
+        <div class="pb-content">
+          <h4>Assess Data Compromised</h4>
+          <p>Review the keylogger's log files if found. Check network logs for exfiltration events. Identify what credentials, data, or systems may have been exposed during the infection window.</p>
+          <div class="pb-tags">
+            <span class="pb-tag">Log analysis</span>
+            <span class="pb-tag">SIEM correlation</span>
+            <span class="pb-tag">Timeline reconstruction</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pb-step">
+        <div class="pb-num-col">
+          <div class="pb-circle">05</div>
+          <div class="pb-line"></div>
+        </div>
+        <div class="pb-content">
+          <h4>Eradicate &amp; Remediate</h4>
+          <p>Remove all keylogger artifacts — registry keys, scheduled tasks, DLLs, and driver files. For kernel-mode keyloggers, reimaging is the safest option. Force password resets for all compromised accounts.</p>
+          <div class="pb-tags">
+            <span class="pb-tag">Full disk reimaging</span>
+            <span class="pb-tag">Password reset</span>
+            <span class="pb-tag">MFA enforcement</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pb-step">
+        <div class="pb-num-col">
+          <div class="pb-circle">06</div>
+          <div class="pb-line"></div>
+        </div>
+        <div class="pb-content">
+          <h4>Post-Incident Hardening</h4>
+          <p>Enable Credential Guard, Secure Boot, and UEFI firmware protection. Deploy EDR (CrowdStrike, Defender for Endpoint). Enforce application allowlisting. Write detection rules in SIEM for next occurrence.</p>
+          <div class="pb-tags">
+            <span class="pb-tag">Credential Guard</span>
+            <span class="pb-tag">EDR deployment</span>
+            <span class="pb-tag">SIEM rules</span>
+            <span class="pb-tag">Allowlisting</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- LEGAL & ETHICS -->
+<section id="ethics">
+  <div class="sec-inner">
+    <div class="sec-head">
+      <div class="sec-tag">// Legal &amp; Ethical Use</div>
+      <h2>Ethics &amp; <em>Legal Boundaries</em></h2>
+      <p class="sec-desc">Keylogger knowledge is dual-use. Always operate within legal and ethical boundaries — written authorization is mandatory before any monitoring activity.</p>
+    </div>
+    <div class="ethics-grid">
+      <div class="ethics-card allowed">
+        <div class="ethics-header">
+          <span>✅</span> Legitimate &amp; Authorized Use
+        </div>
+        <div class="ethics-item"><span class="e-icon">🔍</span><span>Detecting keyloggers on systems you own or have written authorization to test</span></div>
+        <div class="ethics-item"><span class="e-icon">🏢</span><span>Corporate endpoint monitoring with employee notification (per policy and local law)</span></div>
+        <div class="ethics-item"><span class="e-icon">👨‍💻</span><span>Parental control software on minor's device with transparency</span></div>
+        <div class="ethics-item"><span class="e-icon">🔬</span><span>Security research in isolated lab environment (no real credentials captured)</span></div>
+        <div class="ethics-item"><span class="e-icon">📋</span><span>Pen testing / red teaming with signed Rules of Engagement document</span></div>
+        <div class="ethics-item"><span class="e-icon">🎓</span><span>Academic and CTF use on designated lab machines only</span></div>
+      </div>
+      <div class="ethics-card forbidden">
+        <div class="ethics-header">
+          <span>🚫</span> Illegal &amp; Prohibited Use
+        </div>
+        <div class="ethics-item"><span class="e-icon">🔐</span><span>Capturing another person's credentials, messages, or banking information without consent</span></div>
+        <div class="ethics-item"><span class="e-icon">💻</span><span>Installing keyloggers on systems you do not own or lack written authorization for</span></div>
+        <div class="ethics-item"><span class="e-icon">📧</span><span>Covertly monitoring a partner, employee, or family member without legal basis</span></div>
+        <div class="ethics-item"><span class="e-icon">💰</span><span>Using captured credentials for unauthorized access, financial fraud, or identity theft</span></div>
+        <div class="ethics-item"><span class="e-icon">🌐</span><span>Distributing keylogger software or selling stolen credential logs</span></div>
+        <div class="ethics-item"><span class="e-icon">⚖️</span><span>Violates CFAA (US), Computer Misuse Act (UK), IT Act 2000 (India) — serious criminal offence</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">KEYGUARD</div>
+    <div class="footer-sub">Keylogger Detection &amp; System Monitoring Reference</div>
+  </div>
+  <div class="footer-right">
+    Built for <strong>Cybersecurity Internship · Project 03</strong><br/>
+    For authorized security research only · Always get written permission<br/>
+    CFAA · Computer Misuse Act · IT Act 2000
+  </div>
+</footer>
+
+</body>
+</html>
