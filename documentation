@@ -1,0 +1,127 @@
+1.Introduction
+A keylogger is a type of software or hardware that records keystrokes made by a user.
+Attackers may use keyloggers to steal sensitive information such as usernames, passwords, messages, and other confidential data.
+I studied keylogger detection and system monitoring techniques in an authorized and controlled environment.
+The main focus was on understanding how suspicious processes and activities can be identified and monitored.
+
+2. Objective
+The main objectives of this task were:
+
+To understand the concept of keyloggers.
+To study how keyloggers can affect computer systems.
+To understand methods for detecting suspicious activities.
+To monitor running processes and system activity.
+To identify potentially unwanted or suspicious behavior.
+To learn basic techniques for improving system security.
+  
+3. What is a Keylogger?
+A keylogger is a program or device designed to record keyboard input.
+Keyloggers can be used for legitimate purposes such as authorized security testing and monitoring,
+but they can also be misused by attackers to capture sensitive information.
+Common information that could be targeted by malicious keyloggers includes:
+
+Usernames
+Passwords
+Messages
+Search queries
+Confidential information
+  
+4. Types of Keyloggers
+Software Keylogger
+A software keylogger is a program that runs on a computer and attempts to monitor keyboard input.
+
+Hardware Keylogger
+A hardware keylogger is a physical device that can be placed between a keyboard and computer to capture keystrokes.
+
+Kernel-Level Keylogger
+Some sophisticated keyloggers operate at a deeper operating-system level, making detection more difficult.
+
+5. System Monitoring
+System monitoring involves observing system processes, applications, network activity, and other events to identify unusual behavior.
+Important areas of monitoring include:
+
+Running processes
+CPU and memory usage
+Startup applications
+Network connections
+File activity
+Installed applications
+Security alerts
+  
+6. Methodology
+The task was performed in an authorized testing environment.
+The general process included:
+
+Studying how keyloggers operate.
+Monitoring running processes on the system.
+Checking applications and services running in the background.
+Observing unusual CPU or memory usage.
+Reviewing startup programs.
+Checking for suspicious network activity.
+Identifying unusual or unknown processes.
+Documenting observations and recommending security measures.
+  
+7. Keylogger Detection
+A suspicious keylogger may be identified by observing unusual system behavior.
+Some indicators include:
+Unknown processes running in the background.
+Unexpected programs starting automatically.
+Unusual network connections.
+Unexplained system slowdowns.
+Suspicious files or applications.
+Unexpected changes in system settings.
+Security software generating alerts.
+However, these signs do not automatically prove that a keylogger is present. Further investigation is required.
+
+8. System Monitoring Tools
+
+Different tools can be used to monitor system activity.
+Windows Task Manager:
+Used to view running processes, applications, CPU usage, memory usage, and startup applications.
+
+Windows Security:
+Used to check security status and scan the system for threats.
+
+Command Prompt / PowerShell:
+Can be used to inspect processes, services, and network connections.
+
+Python:
+Can be used to create authorized monitoring scripts for learning and defensive security purposes.
+
+9. Observations
+During the activity, system processes and activities were monitored to understand normal and unusual system behavior.
+The task demonstrated that continuous monitoring can help identify suspicious activities at an early stage.
+It also showed that users should avoid installing applications from untrusted sources because malicious 
+software can sometimes be disguised as legitimate software.
+
+10. Prevention Measures
+The following measures can help protect systems from malicious keyloggers:
+
+Install applications only from trusted sources.
+Keep the operating system updated.
+Use reliable antivirus and security software.
+Regularly monitor running processes.
+Review startup applications.
+Avoid suspicious email attachments and links.
+Use Multi-Factor Authentication (MFA).
+Use strong and unique passwords.
+Keep important software updated.
+Perform regular security scans.
+  
+11. Ethical Considerations
+Keylogger-related activities must only be performed on systems where proper authorization has been obtained.
+The purpose of this task was to understand detection and system monitoring for cybersecurity education. 
+Real users' keystrokes, passwords, messages, or other private information should never be captured without explicit authorization.
+
+12. Conclusion
+This task helped me understand the concept of keyloggers and the risks they pose to computer systems.
+I learned how system monitoring can help identify suspicious processes and activities.
+The task also improved my understanding of defensive security practices such as process monitoring, security scanning,
+software management, and the use of Multi-Factor Authentication.
+
+13. References
+Microsoft Windows Security Documentation
+Microsoft Task Manager Documentation
+OWASP Security Resources
+Python Documentation
+Cybersecurity Awareness Guidelines
